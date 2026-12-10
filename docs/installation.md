@@ -7,9 +7,10 @@ packages; no Git installation of LeRobot is needed.
 ```bash
 uv venv --python 3.12
 source .venv/bin/activate
-uv pip install 'lerobot[dataset]==0.7.0'
-uv pip install -e '.[training,test,dev]'
+uv pip install -e '.[data,training,peft,test,dev]'
 ```
+
+Run these commands from the cloned plugin repository. For inference alone, install the base package with `uv pip install -e .`. The dataset example also needs the `data` extra.
 
 Choose a CUDA PyTorch build for GPU inference. CPU unit tests use small original
 architecture instances; the released full checkpoint is a large GPU model.
@@ -17,6 +18,13 @@ No PyPI release is currently available. Distribution and import names deliberate
 use `lerobot_policy_segowam`: LeRobot discovers installed distributions by this
 prefix. Python callers import the plugin before parsing its config; the standard
 LeRobot CLI discovers it automatically. No edited LeRobot fork is required.
+
+For inference without a source checkout, install the plugin directly into your
+Python 3.12 environment after selecting the appropriate PyTorch build:
+
+```bash
+uv pip install git+https://github.com/RainyRobo/lerobot_policy_segowam.git
+```
 
 For single-GPU training, select the physical GPU before Accelerate starts.
 `SEGOWAM_GPU=1 bash examples/finetune.sh ...` exposes only GPU 1 and uses

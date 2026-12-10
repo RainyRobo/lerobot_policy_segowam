@@ -4,7 +4,7 @@
 
 Repo ID: `Algorineko/SeGo-WAM-LeRobot-RoboTwin`. This is the full converted
 Clean2Random base, including the frozen Depth VAE and processors, not a LoRA
-adapter. Install this policy package and use the [standard Hub loading example](../README.md#load-the-published-checkpoint).
+adapter. Install this policy package and use the [standard Hub loading example](../README.md#quick-start).
 No new model loader or runtime conversion is required.
 
 The repository includes config, model.safetensors, processors and their tensor

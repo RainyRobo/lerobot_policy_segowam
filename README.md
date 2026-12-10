@@ -1,112 +1,134 @@
-# SeGo-WAM policy plugin for LeRobot
+<div align="center">
 
-Independent community plugin for the released three-camera RoboTwin
-[SeGo-WAM](https://github.com/RainyRobo/SeGo-WAM) checkpoint. Preserves the semantic,
-geometry, appearance and action streams and the original four training losses.
-It is not an official native LeRobot policy.
+# SeGo-WAM × LeRobot
 
-## Install
+**SeGo-WAM: Does Action Need Appearance? Semantics and Geometry Suffice**
 
-Python 3.12; the compatibility target is **unmodified LeRobot v0.7.0**,
-installed from its official PyPI release.
+Yu Liu<sup>1,2</sup>, Jialiang Zhang<sup>1</sup>, Haitao Lin<sup>2</sup>, Ziyi Cai<sup>3</sup>, Yanqi Bao<sup>4</sup>,<br>Zhitong Huang<sup>5</sup>, He Zhang<sup>2</sup>, Shuo Wang<sup>3</sup>, Zipei Fan<sup>1</sup>, Jingbo Zhang<sup>2</sup>
+
+<sup>1</sup> Jilin University &nbsp; <sup>2</sup> Tencent Robotics X &nbsp; <sup>3</sup> Tsinghua University &nbsp; <sup>4</sup> Horizon Robotics &nbsp; <sup>5</sup> Tencent ARC Lab
+
+[Paper](https://arxiv.org/abs/2611.35609) · [Project page](https://rainyrobo.github.io/SeGo-WAM/) · [Original implementation](https://github.com/RainyRobo/SeGo-WAM) · [LeRobot documentation](https://huggingface.co/docs/lerobot/main/third_party_policies) · [Checkpoint](https://huggingface.co/Algorineko/SeGo-WAM-LeRobot-RoboTwin)
+
+<img src="https://raw.githubusercontent.com/RainyRobo/SeGo-WAM/main/docs/assets/teaser.png" width="100%" alt="SeGo-WAM learns from RGB appearance and conditions actions on semantics and geometry.">
+
+</div>
+
+## News
+
+**2026-12-10** · LeRobot added SeGo-WAM to its [third-party policy directory](https://huggingface.co/docs/lerobot/main/third_party_policies).
+
+## Overview
+
+The SeGo-WAM team maintains this third-party policy plugin for Hugging Face LeRobot. Given three aligned RGB-D views, a 14-dimensional joint state and a language instruction, the policy predicts 32 steps of absolute joint positions.
+
+- **World modeling.** RGB prediction supplies training supervision. The action expert conditions on current and predicted semantics and geometry.
+- **LeRobot integration.** Standard LeRobot commands discover the installed policy as `segowam`.
+- **Inference.** Load the pretrained RoboTwin checkpoint from the Hub for action chunks or inline action selection.
+- **Fine-tuning.** Convert RoboTwin RGB-D demonstrations into LeRobot datasets and adapt the action expert with LoRA.
+
+## Installation
+
+Use Python 3.12 and a CUDA-enabled PyTorch installation for the full checkpoint. The plugin pins upstream LeRobot v0.7.0.
 
 ```bash
+git clone https://github.com/RainyRobo/lerobot_policy_segowam.git
+cd lerobot_policy_segowam
 uv venv --python 3.12
 source .venv/bin/activate
-uv pip install 'lerobot[dataset]==0.7.0'
-uv pip install -e '.[data,training,peft,test,dev]'
+uv pip install -e .
 ```
 
-Use a suitable CUDA PyTorch build for the full checkpoint. No PyPI release is
-available yet. The package automatically registers `--policy.type=segowam` when
-installed; no modified LeRobot fork or registration edit is needed.
+For dataset conversion and LoRA, install `uv pip install -e '.[data,training,peft]'`. For tests and packaging, use `uv pip install -e '.[test,dev]'`. See the [tested CUDA environment](docs/installation.md).
 
-## Load the published checkpoint
+## Quick start
 
-The complete RoboTwin base checkpoint is available separately at
-[Algorineko/SeGo-WAM-LeRobot-RoboTwin](https://huggingface.co/Algorineko/SeGo-WAM-LeRobot-RoboTwin).
-Install the plugin, then load it with the standard LeRobot interface. End users
-need no local source-weight conversion or separate Depth VAE download.
+This synthetic frame exercises the full inference path. For robot observations, supply synchronized CPU tensors with the same keys and units. RGB is channel-first float in [0, 1], depth is in millimeters, and the state contains absolute joint positions.
 
 ```python
-from lerobot_policy_segowam import SeGoWAMConfig, SeGoWAMPolicy
+import torch
 from lerobot.policies.factory import make_pre_post_processors
+from lerobot_policy_segowam import SeGoWAMConfig, SeGoWAMPolicy
 
-repo_id = "Algorineko/SeGo-WAM-LeRobot-RoboTwin"
-config = SeGoWAMConfig.from_pretrained(repo_id)
+repo = "Algorineko/SeGo-WAM-LeRobot-RoboTwin"
+revision = "13e5aef55229bc425a88ff64aeb6202206b58135"
+config = SeGoWAMConfig.from_pretrained(repo, revision=revision)
 config.device = "cuda:0"
-policy = SeGoWAMPolicy.from_pretrained(repo_id, config=config, strict=True)
-# Match the source's CPU resizing and action denormalization.
-pre, post = make_pre_post_processors(SeGoWAMConfig(device="cpu"), pretrained_path=repo_id)
-# observation: task string, three RGB images [3,H,W] in [0,1],
-# aligned depths [1,H,W] in mm, observation.state [14].
-actions = post(policy.predict_action_chunk(pre(observation)).cpu())  # [1,32,14]
+policy = SeGoWAMPolicy.from_pretrained(repo, config=config, revision=revision, strict=True)
+pre, post = make_pre_post_processors(SeGoWAMConfig(device="cpu"), pretrained_path=repo, revision=revision)
+
+frame = {"task": "Click the bell.", "observation.state": torch.zeros(14)}
+for camera in ("head_camera", "left_camera", "right_camera"):
+    frame[f"observation.images.{camera}"] = torch.zeros(3, 240, 320)
+    frame[f"observation.depth.{camera}"] = torch.full((1, 240, 320), 1000.0)
+
+with torch.inference_mode():
+    actions = post(policy.predict_action_chunk(pre(frame)).cpu())
+assert actions.shape == (1, 32, 14) and torch.isfinite(actions).all()
 ```
 
-The converted model uses the inherited save/load implementation. Its ordinary
-state_dict includes frozen encoders, Depth VAE, tokenizer backend and training
-counters; saved processors retain the source normalization moments. It is the
-original base model, not the one-step LoRA validation artifact. No model loading
-code change is required to switch from a local directory to its Hub Repo ID.
+Keep the observation on CPU for source-equivalent RGB resizing. The saved processors normalize state and restore actions to joint coordinates.
 
-For reproducible local conversion or tensor audits, see
-[checkpoint provenance and conversion](docs/checkpoints.md).
+## Pretrained checkpoints
+
+| Model | Dataset | Input | Horizon | Weights |
+| --- | --- | --- | --- | --- |
+| SeGo-WAM Clean2Random | RoboTwin | Three-view RGB-D, state, text | 32 | [Full base, 30.59 GB](https://huggingface.co/Algorineko/SeGo-WAM-LeRobot-RoboTwin) |
+
+The base includes the frozen depth VAE and processors. The one-step validation run produces a separate LoRA adapter.
 
 ## Dataset and fine-tuning
 
-Features are `observation.images.{head_camera,left_camera,right_camera}`,
-`observation.depth.{head_camera,left_camera,right_camera}`, `observation.state`
-and `action`. Depth is raw millimeters by default (`depth_unit='m'` for meters);
-RGB is float in [0,1]. State/action are 14-D absolute joint coordinates.
-Training samples nine RGB-D frames at offsets 0,4,...,32, one current state and
-32 actions, with episode-aware padding masks. Standard pipelines normalize
-state/action using the released checkpoint moments.
+The converter expects 240 × 320 RGB and aligned uint16 millimeter depth. Supply the instruction and recording FPS explicitly. The example uses the public bell demonstration and the 30 FPS selected for validation.
 
 ```bash
+base=Algorineko/SeGo-WAM-LeRobot-RoboTwin
 segowam-convert-dataset --episodes /path/to/episode403.hdf5 \
   --output /path/to/lerobot-rgbd --task 'Click the bell.' --fps 30
-SEGOWAM_GPU=1 bash examples/finetune.sh /path/to/plugin/RoboTwin /path/to/lerobot-rgbd /path/to/output
-python examples/inference.py --checkpoint /path/to/plugin/RoboTwin \
+bash examples/finetune.sh "$base" /path/to/lerobot-rgbd /path/to/output
+python examples/inference.py --checkpoint "$base" \
   --dataset-root /path/to/lerobot-rgbd --output /path/to/actions.pt
 ```
 
-The HDF5 converter requires native 240x320 RGB and uint16 millimeter depth. It
-uses next-step absolute joint positions as targets and omits the final frame;
-verify that convention and recording FPS for your source. Task text is explicit,
-not inferred metadata. The fine-tuning example uses standard LeRobot LoRA on the
-action attention projections to fit a single 48 GB GPU. It is an integration
-smoke recipe, not the paper's full-parameter training recipe.
+Targets are next-step absolute joint positions. Training uses checkpoint normalization and episode-aware padding. The one-step command tests integration on a single 48 GB GPU. See the [data conventions](docs/datasets.md) and [training notes](docs/training.md).
 
-Full AdamW fine-tuning requires more than 48 GB: the 7.26B trainable parameters,
-gradients and two optimizer moments alone need about 54 GiB at bf16, before
-frozen encoders and activations. Four-stream full-parameter backward is covered
-with small instances of the original architecture in CPU tests.
+## Support and validation
 
-## Validation and scope
+| Feature | Status |
+| --- | --- |
+| LeRobot v0.7.0, automatic discovery, action chunks, inline inference | Supported |
+| Strict Hub loading, full checkpoint save and reload, RGB-D conversion | Validated |
+| Original-model action equivalence | Exact on the recorded fixed-input comparison |
+| Single-GPU LoRA training, save, reload and inference | Smoke-tested |
+| Full-parameter backward and optimizer update | Validated on small models |
+| Full-scale full-parameter training, training from scratch, FSDP, RoboTwin benchmark reproduction | Not yet validated |
+| Asynchronous inference and real-time chunking (RTC) | Outside supported scope |
 
-See [executed evidence and open release gates](docs/validation.md),
-[migration audit](docs/migration.md), and [installation notes](docs/installation.md).
+## Documentation
 
-```bash
-OMP_NUM_THREADS=2 pytest -q
-ruff check . && ruff format --check .
-uv build
+| Guide | Contents |
+| --- | --- |
+| [Installation](docs/installation.md) | CUDA constraints and development setup |
+| [Checkpoints](docs/checkpoints.md) · [Model card](docs/model_card.md) | Conversion, tensor checks and asset provenance |
+| [Datasets](docs/datasets.md) · [Training](docs/training.md) | Demonstration download, sampling and LoRA |
+| [Validation](docs/validation.md) · [Migration](docs/migration.md) | Executed checks, limitations and integration history |
+
+## Acknowledgements
+
+[Algorineko](https://github.com/Algorineko) initially developed the plugin in discussion with the [LeRobot maintainers](https://github.com/huggingface/lerobot/issues/5679). The SeGo-WAM team maintains it. Implementation and test preparation used AI assistance. The publishing authors are responsible for code review, executed results and asset licensing.
+
+## License
+
+The adapter uses [Apache-2.0](LICENSE). Vendored SeGo-WAM code uses MIT. Third-party components, model weights and datasets retain their respective terms. See the [third-party notices](THIRD_PARTY_NOTICES.md) and [model card](docs/model_card.md).
+
+## Citation
+
+```bibtex
+@article{liu2026segowam,
+  title   = {SeGo-WAM: Does Action Need Appearance? Semantics and Geometry Suffice},
+  author  = {Liu, Yu and Zhang, Jialiang and Lin, Haitao and Cai, Ziyi and Bao, Yanqi and
+             Huang, Zhitong and Zhang, He and Wang, Shuo and Fan, Zipei and Zhang, Jingbo},
+  journal = {arXiv preprint arXiv:2611.35609},
+  year    = {2026}
+}
 ```
-
-No simulator benchmark success, training from scratch, FSDP, asynchronous rollout
-or RTC support is claimed. Inline `select_action` and action chunks are supported.
-
-## Licenses and attribution
-
-Adapter: Apache-2.0. Vendored SeGo-WAM: MIT, with Wan/S-VAE/DINOv3 and FastWAM
-terms preserved. Read [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-Model and dataset assets are not included in the Python package. The publishing team confirmed redistribution authorization for the released
-combined checkpoint. Original component terms remain applicable; this code
-repository does not relicense those assets. See the [model card](docs/model_card.md).
-
-Please cite the original [SeGo-WAM paper](https://arxiv.org/abs/2611.35609) and
-follow its repository's citation instructions. Maintainer discussion:
-[LeRobot #5679](https://github.com/huggingface/lerobot/issues/5679).
-
-Implementation and test preparation used AI assistance. Publishing authors
-remain responsible for code review, executed results and asset licensing.

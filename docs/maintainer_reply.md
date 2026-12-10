@@ -20,4 +20,4 @@ https://huggingface.co/Algorineko/SeGo-WAM-LeRobot-RoboTwin. Unauthenticated
 strict Hub loading and real-observation inference have passed. No benchmark
 success or full-model training reproduction is claimed.
 
-Repository: https://github.com/Algorineko/lerobot_policy_segowam
+Repository: https://github.com/RainyRobo/lerobot_policy_segowam

@@ -117,5 +117,4 @@ def make_segowam_pre_post_processors_from_pretrained(
         postprocessor_overrides=post_overrides,
         preprocessor_config_filename=preprocessor_config_filename,
         postprocessor_config_filename=postprocessor_config_filename,
-        trust_remote_code=config.trust_remote_code,
     )

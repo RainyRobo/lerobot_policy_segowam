@@ -47,3 +47,11 @@ structure and preprocessing. Replacing it with a differently structured model
 would require a separate numerical-equivalence audit. Ruff formats all vendored
 Python and checks correctness rules; upstream annotation/style and re-export
 imports have scoped exceptions. The legacy Wan asset downloader was removed.
+
+## Released-version follow-up
+
+The development baseline above is retained unchanged. The second plugin commit
+targets official `lerobot==0.7.0`; see the
+[v0.7.0 compatibility report](compatibility-v0.7.0.md). Its runtime change only
+removes an unsupported processor-loader keyword. Model computation, tensor
+mapping and the public checkpoint format remain unchanged.

@@ -10,7 +10,7 @@ jobs:
           python-version: '3.12'
       - run: uv venv
       - run: uv pip install torch==2.10.0 torchvision==0.25.0 --index-url https://download.pytorch.org/whl/cpu
-      - run: uv pip install 'lerobot[dataset] @ git+https://github.com/huggingface/lerobot.git@3ac057e58c993a2def47275c3aed4ae58bf676d6'
+      - run: uv pip install 'lerobot[dataset]==0.7.0'
       - run: uv pip install '.[test,dev]' pytest-github-actions-annotate-failures
       - run: uv run --no-project ruff check .
       - run: uv run --no-project ruff format --check .

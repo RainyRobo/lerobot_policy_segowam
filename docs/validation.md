@@ -1,5 +1,14 @@
 # Validation
 
+The current release target is **LeRobot v0.7.0**: 23 plugin tests and 54 selected
+release-core regressions pass; strict public Hub loading, exact cross-version
+actions and the real-data LoRA train/save/reload/inference loop pass. See the
+[stable compatibility report](compatibility-v0.7.0.md) for new checks and
+[release preparation](release-v0.1.0.md). The following section records the
+preserved development baseline; its test counts refer to that baseline.
+
+## Development baseline
+
 Compatibility target: pristine upstream LeRobot commit
 `3ac057e58c993a2def47275c3aed4ae58bf676d6` (0.7.1), Python 3.12.16,
 PyTorch 2.10.0+cu128. The old in-tree branch is not installed in the verification

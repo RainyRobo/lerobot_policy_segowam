@@ -7,13 +7,13 @@ It is not an official native LeRobot policy.
 
 ## Install
 
-Python 3.12; the verified target is **unmodified LeRobot
-`3ac057e58c993a2def47275c3aed4ae58bf676d6`** (0.7.1 development).
+Python 3.12; the compatibility target is **unmodified LeRobot v0.7.0**,
+installed from its official PyPI release.
 
 ```bash
 uv venv --python 3.12
 source .venv/bin/activate
-uv pip install 'lerobot[dataset] @ git+https://github.com/huggingface/lerobot.git@3ac057e58c993a2def47275c3aed4ae58bf676d6'
+uv pip install 'lerobot[dataset]==0.7.0'
 uv pip install -e '.[data,training,peft,test,dev]'
 ```
 

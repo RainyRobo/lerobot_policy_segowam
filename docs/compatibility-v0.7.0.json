@@ -1,0 +1,91 @@
+{
+  "date": "2026-12-10",
+  "target": "lerobot==0.7.0",
+  "python": "3.12.16",
+  "baseline_plugin_commit": "9ee1e189670da34c1d6b5fb151ab71978fbdcdcb",
+  "baseline_lerobot_commit": "3ac057e58c993a2def47275c3aed4ae58bf676d6",
+  "official_wheel_sha256": "9610020fc4710db19d549233459a30625362b02c65f7e7d81a19d7ef2ca7eb76",
+  "plugin_tests_passed": 23,
+  "installed_wheel_tests_passed": 23,
+  "release_core_regressions_passed": 54,
+  "independent_dependency_environments": true,
+  "dependencies_from_released_python_packages": true,
+  "core_modified": false,
+  "model_computation_modified": false,
+  "checkpoint_reuploaded": false,
+  "build_twine_check": "passed",
+  "full_gpu_validation": "passed",
+  "claims_exclude": [
+    "benchmark success",
+    "large-model full-parameter training",
+    "exact adapter-only MoE warmup resume"
+  ],
+  "hub_strict_inference": {
+    "passed": true,
+    "repo_id": "Algorineko/SeGo-WAM-LeRobot-RoboTwin",
+    "revision": "13e5aef55229bc425a88ff64aeb6202206b58135",
+    "public_unauthenticated_read": true,
+    "strict_standard_loading": true,
+    "model_sha256": "960016cca8fac770cb7f11e9339f64b5ca47c4ac863b8df7c67c61c2f7ef8251",
+    "cached_weight_reused": false,
+    "config_and_processors": "retrieved from the public Hub revision",
+    "shape": [
+      1,
+      32,
+      14
+    ],
+    "finite": true,
+    "scope": "real-observation inference; not a simulator rollout"
+  },
+  "cross_version_real_observation": {
+    "passed": true,
+    "max_absolute_action_error": 0.0,
+    "shape": [
+      1,
+      32,
+      14
+    ]
+  },
+  "release_tag_commit": "410c095eacc0011d998a73383eb94abed2715af0",
+  "video_decoder_note": "TorchCodec native library unavailable on this host; upstream falls back to PyAV. RGB-D dataset uses images.",
+  "real_finetune": {
+    "optimizer_steps": 1,
+    "loss_rounded": 1.699,
+    "trainable_parameters": 1474560,
+    "peak_allocated_gib": 30.26,
+    "physical_gpu": 1,
+    "adapter_validation": {
+      "passed": true,
+      "lora_b_tensors": 90,
+      "all_updated_from_zero": true,
+      "maximum_absolute_lora_b": 9.979936294257641e-05
+    },
+    "saved": [
+      "adapter",
+      "config",
+      "processors",
+      "optimizer",
+      "rng",
+      "training_step"
+    ],
+    "dataset_frames": 75,
+    "dataset_episodes": 1,
+    "base_revision": "13e5aef55229bc425a88ff64aeb6202206b58135",
+    "base_location": "local standard Hub snapshot",
+    "fresh_process_inference": {
+      "passed": true,
+      "shape": [
+        1,
+        32,
+        14
+      ],
+      "finite": true,
+      "frame": 0,
+      "device": "cuda:0",
+      "scope": "fresh-process real-observation inference; not a simulator rollout"
+    }
+  },
+  "passed": true,
+  "pre_commit": "passed",
+  "publication_status": "prepared only; no tag, GitHub Release or PyPI publication"
+}

@@ -1,14 +1,13 @@
 # Installation
 
-Python 3.12 is required. The verified compatibility target is unmodified LeRobot
-commit `3ac057e58c993a2def47275c3aed4ae58bf676d6` (0.7.1 development).
-The broad packaging version range is not a claim that stable 0.7.0 provides every
-processor hook used here; use the pinned commit until another version is tested.
+Python 3.12 is required. The compatibility target is the unmodified official
+LeRobot **v0.7.0** PyPI release. Runtime dependencies come from released Python
+packages; no Git installation of LeRobot is needed.
 
 ```bash
 uv venv --python 3.12
 source .venv/bin/activate
-uv pip install 'lerobot[dataset] @ git+https://github.com/huggingface/lerobot.git@3ac057e58c993a2def47275c3aed4ae58bf676d6'
+uv pip install 'lerobot[dataset]==0.7.0'
 uv pip install -e '.[training,test,dev]'
 ```
 
@@ -23,3 +22,21 @@ For single-GPU training, select the physical GPU before Accelerate starts.
 `SEGOWAM_GPU=1 bash examples/finetune.sh ...` exposes only GPU 1 and uses
 logical `cuda:0`. This is an explicit launcher setting; model code reads no
 environment variables. The script defaults to physical GPU 0.
+
+The earlier development-commit implementation is retained at plugin commit
+`9ee1e189670da34c1d6b5fb151ab71978fbdcdcb` and local branch
+`baseline/dev-lerobot-3ac057e5`. To reproduce that historical baseline, use a
+separate checkout/environment and its original installation instructions.
+See [the stable-release compatibility report](compatibility-v0.7.0.md) for checks
+and remaining limits. Do not mix the baseline checkout with this release environment.
+
+For the exact CUDA dependency versions used for validation, install the official
+PyTorch CUDA wheels first, then apply the recorded constraints:
+
+```bash
+uv pip install torch==2.10.0 torchvision==0.25.0 --index-url https://download.pytorch.org/whl/cu128
+uv pip install -c docs/requirements-v0.7.0-cu128.txt '.[data,training,peft,test,dev]'
+```
+
+The constraints describe the CUDA validation environment, including tooling;
+use the CPU wheel index without these CUDA constraints for CPU-only CI.

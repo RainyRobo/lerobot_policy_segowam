@@ -1,6 +1,7 @@
-# Draft reply for LeRobot #5679
+# Historical draft reply for LeRobot #5679
 
-Not posted automatically. Review the evidence and licensing gates before sending.
+Not posted automatically. This draft describes the preserved development baseline.
+For current released-version evidence, see [v0.7.0 compatibility](compatibility-v0.7.0.md).
 
 Thanks for the guidance, @Maximellerbach. The existing implementation has been
 migrated to an independent `lerobot_policy_segowam` package, compatible with

@@ -22,6 +22,7 @@ def main() -> None:
     parser.add_argument("--dataset-repo-id", default="local/segowam-rgbd")
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--actions-output", type=Path, help="Save actions for cross-version comparison")
     parser.add_argument(
         "--reuse-weight",
         type=Path,
@@ -60,6 +61,9 @@ def main() -> None:
         actions = post(policy.predict_action_chunk(pre(dataset[0])).cpu())
     if actions.shape != (1, 32, 14) or not torch.isfinite(actions).all():
         raise AssertionError("Expected finite [1,32,14] actions")
+    if args.actions_output is not None:
+        args.actions_output.parent.mkdir(parents=True, exist_ok=True)
+        torch.save(actions, args.actions_output)
     result = {
         "passed": True,
         "repo_id": args.repo_id,

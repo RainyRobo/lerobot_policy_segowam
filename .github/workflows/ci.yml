@@ -1,0 +1,18 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  cpu:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.12'
+      - run: uv venv
+      - run: uv pip install torch==2.10.0 torchvision==0.25.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: uv pip install 'lerobot[dataset] @ git+https://github.com/huggingface/lerobot.git@3ac057e58c993a2def47275c3aed4ae58bf676d6'
+      - run: uv pip install '.[test,dev]' pytest-github-actions-annotate-failures
+      - run: uv run --no-project ruff check .
+      - run: uv run --no-project ruff format --check .
+      - run: OMP_NUM_THREADS=2 uv run --no-project pytest -q
+      - run: uv build

@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lerobot_policy_segowam"
+version = "0.1.0"
+description = "SeGo-WAM RGB-D world-action policy plugin for LeRobot"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+dependencies = [
+  "lerobot>=0.7.1,<0.8",
+  "transformers>=5.22.0,<5.23.0",
+  "sentencepiece>=0.2.0,<0.3.0",
+  "ftfy>=6,<7",
+]
+
+[project.optional-dependencies]
+data = ["h5py>=3.10,<4", "lerobot[dataset]>=0.7.1,<0.8"]
+training = ["lerobot[training]>=0.7.1,<0.8"]
+peft = ["lerobot[peft]>=0.7.1,<0.8"]
+test = ["h5py>=3.10,<4", "pytest>=8,<10", "lerobot[dataset,accelerate-dep]>=0.7.1,<0.8"]
+dev = ["ruff>=0.12", "pre-commit>=4", "build>=1"]
+
+[project.urls]
+Repository = "https://github.com/Algorineko/lerobot_policy_segowam"
+Upstream = "https://github.com/RainyRobo/SeGo-WAM"
+
+[project.scripts]
+segowam-convert-dataset = "lerobot_policy_segowam.convert_dataset:main"
+segowam-convert-checkpoint = "lerobot_policy_segowam.convert_checkpoint:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+lerobot_policy_segowam = ["_model/**/LICENSE*", "_model/**/NOTICE*", "_model/**/*.txt", "_model/**/*.md", "_model/LICENSE", "_model/NOTICE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["dataset: requires LeRobot dataset dependencies", "gpu: requires CUDA and full checkpoint"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/lerobot_policy_segowam/_model/**" = ["E", "I", "UP", "B", "F401"]

@@ -1,0 +1,85 @@
+{
+  "date": "2026-12-10",
+  "upstream_lerobot": "3ac057e58c993a2def47275c3aed4ae58bf676d6",
+  "plugin_tests_passed": 23,
+  "core_regressions_passed": 84,
+  "wheel_tests_passed": 23,
+  "wheel_dependency_isolation": "separate interpreter and installed project wheels; shared existing dependency files",
+  "source_tensors": {
+    "passed": true,
+    "source_tensor_count": 2449,
+    "comparison": "exact values, shapes and dtypes"
+  },
+  "synthetic_agreement": {
+    "passed": true,
+    "max_absolute_action_error": 0.0,
+    "save_reload_max_absolute_error": 0.0,
+    "save_reload_moe_optimizer_step": 3,
+    "shape": [
+      32,
+      14
+    ],
+    "seed": 42,
+    "num_inference_steps": 10,
+    "torch_version": "2.10.0+cu128",
+    "device": "cuda:1",
+    "scope": "synthetic observation agreement; not a benchmark rollout"
+  },
+  "real_finetune": {
+    "optimizer_steps": 1,
+    "loss_rounded": 1.699,
+    "trainable_parameters": 1474560,
+    "peak_allocated_gib": 30.26,
+    "physical_gpu": 1,
+    "adapter_validation": {
+      "passed": true,
+      "lora_b_tensors": 90,
+      "all_updated_from_zero": true,
+      "maximum_absolute_lora_b": 9.980497998185456e-05
+    }
+  },
+  "fresh_process_real_inference": {
+    "passed": true,
+    "shape": [
+      1,
+      32,
+      14
+    ],
+    "finite": true,
+    "frame": 0,
+    "device": "cuda:0",
+    "scope": "fresh-process real-observation inference; not a simulator rollout"
+  },
+  "claims_exclude": [
+    "benchmark rollouts",
+    "full-parameter large-model training",
+    "exact PEFT router warmup resume"
+  ],
+  "release_gates": [
+    "release tag and optional PyPI publication"
+  ],
+  "clean_dependency_environment_tests_passed": 23,
+  "clean_dependency_environment": "independent venv, CPU PyTorch 2.10.0, resolved dependencies, installed unmodified LeRobot and plugin wheels, no shared site-packages",
+  "public_checkpoint": {
+    "repo_id": "Algorineko/SeGo-WAM-LeRobot-RoboTwin",
+    "model_sha256": "960016cca8fac770cb7f11e9339f64b5ca47c4ac863b8df7c67c61c2f7ef8251",
+    "authorization": "publisher confirmed component redistribution permission on 2026-12-10"
+  },
+  "hub_strict_inference": {
+    "passed": true,
+    "repo_id": "Algorineko/SeGo-WAM-LeRobot-RoboTwin",
+    "revision": "f7afe78b9c576184f4007679d9f0b8aaa27bc292",
+    "public_unauthenticated_read": true,
+    "strict_standard_loading": true,
+    "model_sha256": "960016cca8fac770cb7f11e9339f64b5ca47c4ac863b8df7c67c61c2f7ef8251",
+    "cached_weight_reused": true,
+    "config_and_processors": "retrieved from the public Hub revision",
+    "shape": [
+      1,
+      32,
+      14
+    ],
+    "finite": true,
+    "scope": "real-observation inference; not a simulator rollout"
+  }
+}

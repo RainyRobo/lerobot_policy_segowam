@@ -1,9 +1,11 @@
 # Published model card
 
-The complete checkpoint and authoritative model card are published at
-[Algorineko/SeGo-WAM-LeRobot-RoboTwin](https://huggingface.co/Algorineko/SeGo-WAM-LeRobot-RoboTwin).
+The complete checkpoints and their model cards are published on Hugging Face.
 
-The card records original code and checkpoint revisions, the explicitly included
+- [RoboTwin-Clean2Random](https://huggingface.co/RainyBot/SeGo-WAM-LeRobot-RoboTwin-Clean2Random)
+- [RoboTwin-Full](https://huggingface.co/RainyBot/SeGo-WAM-LeRobot-RoboTwin-Full)
+
+Each card records original code and checkpoint revisions, the explicitly included
 PrismWAM Depth VAE, required plugin and pristine LeRobot version, standard loading,
 RGB-D input and action contracts, source tensor equivalence, executed validation,
 limits, component licenses and citation. The release is the original converted

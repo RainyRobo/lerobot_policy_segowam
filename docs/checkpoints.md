@@ -1,14 +1,16 @@
 # Checkpoints
 
-## Published RoboTwin base
+## Published RoboTwin checkpoints
 
-Repo ID: `Algorineko/SeGo-WAM-LeRobot-RoboTwin`. This is the full converted
-Clean2Random base, including the frozen Depth VAE and processors, not a LoRA
-adapter. Install this policy package and use the [standard Hub loading example](../README.md#quick-start).
-No new model loader or runtime conversion is required.
+| Model | Source directory | Hub repo | Verified revision |
+| --- | --- | --- | --- |
+| RoboTwin-Clean2Random | `RoboTwin/` | [RainyBot/SeGo-WAM-LeRobot-RoboTwin-Clean2Random](https://huggingface.co/RainyBot/SeGo-WAM-LeRobot-RoboTwin-Clean2Random) | `a162f63211879c389cc191a1297fb33be5fd068d` |
+| RoboTwin-Full | `RoboTwin-Full/` | [RainyBot/SeGo-WAM-LeRobot-RoboTwin-Full](https://huggingface.co/RainyBot/SeGo-WAM-LeRobot-RoboTwin-Full) | `4dfe5f208706c3a3fd5841127ef266541e59257a` |
 
-The repository includes config, model.safetensors, processors and their tensor
-state, conversion.json, component notices, validation evidence and SHA256SUMS.
+Both are full converted bases with the frozen Depth VAE and their respective
+tokenizer and normalization statistics. Use the [standard Hub loading example](../README.md#quick-start).
+Each repository includes model and processor state, the conversion inventory,
+source manifest, component notices, and SHA256SUMS.
 
 ## Reproduce the conversion
 
@@ -17,18 +19,19 @@ layout. Convert the original released bundle explicitly; do not point the plugin
 at the original research checkpoint directly.
 
 ```bash
+bundle=RoboTwin  # or RoboTwin-Full
 segowam-convert-checkpoint \
-  --source /path/to/source/RoboTwin \
+  --source /path/to/source/"$bundle" \
   --depth-vae /path/to/PrismWAM/init/depth_vae.pt \
   --source-revision 8abd22e211524d5fb6de2c891039031d9926cb1b \
-  --output /path/to/plugin/RoboTwin
+  --output /path/to/plugin/"$bundle"
 ```
 
 The source directory must contain model.safetensors, statistics.json and the
 original tokenizer directory. Download assets explicitly before conversion:
 
 ```bash
-hf download RainyBot/SeGo-WAM --revision 8abd22e211524d5fb6de2c891039031d9926cb1b --include 'RoboTwin/**' --local-dir /path/to/source
+hf download RainyBot/SeGo-WAM --revision 8abd22e211524d5fb6de2c891039031d9926cb1b --include 'RoboTwin/**' 'RoboTwin-Full/**' --local-dir /path/to/source
 hf download THUSI-Lab/PrismWAM --revision da65309b70cafa1149840bea0030a574dbf5265f --include init/depth_vae.pt --local-dir /path/to/PrismWAM
 ```
 
@@ -55,10 +58,16 @@ combined release on 2026-12-10; component-specific terms remain in force.
 
 ```bash
 python scripts/validate_hub_checkpoint.py \
-  --repo-id Algorineko/SeGo-WAM-LeRobot-RoboTwin \
-  --revision f7afe78b9c576184f4007679d9f0b8aaa27bc292 \
+  --repo-id RainyBot/SeGo-WAM-LeRobot-RoboTwin-Clean2Random \
+  --revision a162f63211879c389cc191a1297fb33be5fd068d \
   --dataset-root /path/to/lerobot-rgbd --device cuda:0 \
-  --output /path/to/hub-validation.json
+  --output /path/to/clean2random-hub-validation.json
+
+python scripts/validate_hub_checkpoint.py \
+  --repo-id RainyBot/SeGo-WAM-LeRobot-RoboTwin-Full \
+  --revision 4dfe5f208706c3a3fd5841127ef266541e59257a \
+  --dataset-root /path/to/lerobot-rgbd --device cuda:0 \
+  --output /path/to/full-hub-validation.json
 ```
 
 By default, the standard Hub loader downloads weights into its ordinary cache.
@@ -67,6 +76,19 @@ For an existing identical local weight on the same filesystem, the optional
 metadata and hardlinks it into that cache. Config and processors still resolve
 from the requested public Hub revision; no loader monkey patch is used.
 
-Full model SHA-256:
-`960016cca8fac770cb7f11e9339f64b5ca47c4ac863b8df7c67c61c2f7ef8251`.
-See the model repository's SHA256SUMS and release_manifest.json for all files.
+Weight SHA-256 at the verified revisions:
+
+| Model | `model.safetensors` SHA-256 |
+| --- | --- |
+| RoboTwin-Clean2Random | `960016cca8fac770cb7f11e9339f64b5ca47c4ac863b8df7c67c61c2f7ef8251` |
+| RoboTwin-Full | `f644f990ed61970892acd83298836996e7ce1d87974667ae817b22fdd3a6058b` |
+
+For each checkpoint, all 2,449 mapped source tensors match exactly. On a fixed
+synthetic observation, the maximum absolute action error against the original
+implementation was 0.0 with seed 42 and 10 inference steps. See each model
+repository's `release_manifest.json` for the source and local validation details.
+
+Both revisions passed anonymous Hub access, strict policy loading, and
+inference on the same converted RoboTwin RGB-D frame. Each produced finite
+actions with shape `[1, 32, 14]`. The weights were reused after SHA-256
+verification. Config and processors came from the new Hub revisions.

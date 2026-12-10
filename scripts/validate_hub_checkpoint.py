@@ -16,7 +16,7 @@ from lerobot_policy_segowam import SeGoWAMConfig, SeGoWAMPolicy
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--repo-id", default="Algorineko/SeGo-WAM-LeRobot-RoboTwin")
+    parser.add_argument("--repo-id", default="RainyBot/SeGo-WAM-LeRobot-RoboTwin-Clean2Random")
     parser.add_argument("--revision", required=True)
     parser.add_argument("--dataset-root", type=Path, required=True)
     parser.add_argument("--dataset-repo-id", default="local/segowam-rgbd")

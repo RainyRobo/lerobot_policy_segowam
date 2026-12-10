@@ -85,6 +85,7 @@ uv pip install '.[data,training,peft,test,dev]'
 OMP_NUM_THREADS=2 pytest -q
 uv pip check
 python scripts/validate_hub_checkpoint.py \
+  --repo-id Algorineko/SeGo-WAM-LeRobot-RoboTwin \
   --revision 13e5aef55229bc425a88ff64aeb6202206b58135 \
   --dataset-root /path/to/real-dataset --device cuda:0 \
   --output /path/to/hub-check.json --actions-output /path/to/base-actions.pt

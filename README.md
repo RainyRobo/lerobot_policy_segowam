@@ -8,7 +8,7 @@ Yu Liu<sup>1,2</sup>, Jialiang Zhang<sup>1</sup>, Haitao Lin<sup>2</sup>, Ziyi C
 
 <sup>1</sup> Jilin University &nbsp; <sup>2</sup> Tencent Robotics X &nbsp; <sup>3</sup> Tsinghua University &nbsp; <sup>4</sup> Horizon Robotics &nbsp; <sup>5</sup> Tencent ARC Lab
 
-[Paper](https://arxiv.org/abs/2611.35609) · [Project page](https://rainyrobo.github.io/SeGo-WAM/) · [Original implementation](https://github.com/RainyRobo/SeGo-WAM) · [LeRobot documentation](https://huggingface.co/docs/lerobot/main/third_party_policies) · [Checkpoint](https://huggingface.co/Algorineko/SeGo-WAM-LeRobot-RoboTwin)
+[Paper](https://arxiv.org/abs/2611.35609) · [Project page](https://rainyrobo.github.io/SeGo-WAM/) · [Original implementation](https://github.com/RainyRobo/SeGo-WAM) · [LeRobot documentation](https://huggingface.co/docs/lerobot/main/third_party_policies) · [Checkpoints](#pretrained-checkpoints)
 
 <img src="https://raw.githubusercontent.com/RainyRobo/SeGo-WAM/main/docs/assets/teaser.png" width="100%" alt="SeGo-WAM learns from RGB appearance and conditions actions on semantics and geometry.">
 
@@ -24,7 +24,7 @@ The SeGo-WAM team maintains this third-party policy plugin for Hugging Face LeRo
 
 - **World modeling.** RGB prediction supplies training supervision. The action expert conditions on current and predicted semantics and geometry.
 - **LeRobot integration.** Standard LeRobot commands discover the installed policy as `segowam`.
-- **Inference.** Load the pretrained RoboTwin checkpoint from the Hub for action chunks or inline action selection.
+- **Inference.** Load either pretrained RoboTwin checkpoint from the Hub for action chunks or inline action selection.
 - **Fine-tuning.** Convert RoboTwin RGB-D demonstrations into LeRobot datasets and adapt the action expert with LoRA.
 
 ## Installation
@@ -50,8 +50,8 @@ import torch
 from lerobot.policies.factory import make_pre_post_processors
 from lerobot_policy_segowam import SeGoWAMConfig, SeGoWAMPolicy
 
-repo = "Algorineko/SeGo-WAM-LeRobot-RoboTwin"
-revision = "13e5aef55229bc425a88ff64aeb6202206b58135"
+repo = "RainyBot/SeGo-WAM-LeRobot-RoboTwin-Clean2Random"
+revision = "a162f63211879c389cc191a1297fb33be5fd068d"
 config = SeGoWAMConfig.from_pretrained(repo, revision=revision)
 config.device = "cuda:0"
 policy = SeGoWAMPolicy.from_pretrained(repo, config=config, revision=revision, strict=True)
@@ -71,18 +71,19 @@ Keep the observation on CPU for source-equivalent RGB resizing. The saved proces
 
 ## Pretrained checkpoints
 
-| Model | Dataset | Input | Horizon | Weights |
+| Model | RoboTwin training data | Input | Horizon | Weights |
 | --- | --- | --- | --- | --- |
-| SeGo-WAM Clean2Random | RoboTwin | Three-view RGB-D, state, text | 32 | [Full base, 30.59 GB](https://huggingface.co/Algorineko/SeGo-WAM-LeRobot-RoboTwin) |
+| RoboTwin-Clean2Random | Clean demos | Three-view RGB-D, state, text | 32 | [Full base, 30.59 GB](https://huggingface.co/RainyBot/SeGo-WAM-LeRobot-RoboTwin-Clean2Random) |
+| RoboTwin-Full | Clean + randomized demos | Three-view RGB-D, state, text | 32 | [Full base, 30.59 GB](https://huggingface.co/RainyBot/SeGo-WAM-LeRobot-RoboTwin-Full) |
 
-The base includes the frozen depth VAE and processors. The one-step validation run produces a separate LoRA adapter.
+Both checkpoints include the frozen depth VAE and their own processors. To run RoboTwin-Full in the Quick Start, use repo ID `RainyBot/SeGo-WAM-LeRobot-RoboTwin-Full` and revision `4dfe5f208706c3a3fd5841127ef266541e59257a`. The one-step validation run produces a separate LoRA adapter.
 
 ## Dataset and fine-tuning
 
 The converter expects 240 × 320 RGB and aligned uint16 millimeter depth. Supply the instruction and recording FPS explicitly. The example uses the public bell demonstration and the 30 FPS selected for validation.
 
 ```bash
-base=Algorineko/SeGo-WAM-LeRobot-RoboTwin
+base=RainyBot/SeGo-WAM-LeRobot-RoboTwin-Clean2Random
 segowam-convert-dataset --episodes /path/to/episode403.hdf5 \
   --output /path/to/lerobot-rgbd --task 'Click the bell.' --fps 30
 bash examples/finetune.sh "$base" /path/to/lerobot-rgbd /path/to/output

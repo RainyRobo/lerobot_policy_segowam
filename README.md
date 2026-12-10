@@ -16,7 +16,7 @@ Yu Liu<sup>1,2</sup>, Jialiang Zhang<sup>1</sup>, Haitao Lin<sup>2</sup>, Ziyi C
 
 ## News
 
-- **[December 2026]** 🤗 The [SeGo-WAM policy plugin](https://github.com/RainyRobo/lerobot_policy_segowam) is now listed in the official [LeRobot third-party policy directory](https://huggingface.co/docs/lerobot/main/third_party_policies)!
+- **[December 2026]** 🤗 Happy to bring SeGo-WAM to the [LeRobot](https://huggingface.co/docs/lerobot/main/third_party_policies) community! Our [policy plugin](https://github.com/RainyRobo/lerobot_policy_segowam) is now available for inference and fine-tuning.
 
 ## Overview
 

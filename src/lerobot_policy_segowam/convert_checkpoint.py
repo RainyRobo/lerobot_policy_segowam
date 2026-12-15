@@ -1,4 +1,4 @@
-"""Explicit local conversion into a standard LeRobot state_dict checkpoint."""
+"""Convert an original SeGo-WAM checkpoint into a LeRobot policy checkpoint."""
 
 import argparse
 import hashlib
@@ -76,7 +76,7 @@ def convert_checkpoint(
         "source_tensor_count": len(inventory),
         "native_tensor_count": len(tensors),
         "depth_vae_sha256": depth_hash,
-        "tensor_conversion": "container keys renamed; original dtypes and values preserved",
+        "tensor_conversion": "keys renamed; dtypes and values unchanged",
         "inventory": inventory,
     }
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -105,10 +105,10 @@ def convert_checkpoint(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, required=True)
-    parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--depth-vae", type=Path, required=True)
-    parser.add_argument("--source-revision")
+    parser.add_argument("--source", type=Path, required=True, help="Original checkpoint directory")
+    parser.add_argument("--output", type=Path, required=True, help="New converted checkpoint directory")
+    parser.add_argument("--depth-vae", type=Path, required=True, help="PrismWAM depth_vae.pt")
+    parser.add_argument("--source-revision", help="Hub revision of the original checkpoint, for provenance")
     args = parser.parse_args()
     report = convert_checkpoint(
         args.source, args.output, depth_vae=args.depth_vae, source_revision=args.source_revision

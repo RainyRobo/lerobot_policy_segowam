@@ -10,4 +10,4 @@ Wan and S-VAE retain their adjacent licenses; DINOv3 retains its own license.
 PrismWAM weights are loaded separately and are not redistributed.
 
 Plugin migration registers frozen encoders, removes the legacy downloader and
-uses ordinary PyTorch state_dict serialization. See the repository migration audit.
+uses ordinary PyTorch state_dict serialization. See `docs/checkpoints.md`.

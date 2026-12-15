@@ -1,9 +1,8 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.0
 
-- Standalone LeRobot policy package with automatic registration.
-- Public full-base checkpoint: `Algorineko/SeGo-WAM-LeRobot-RoboTwin`.
-- Native state_dict checkpoints containing all frozen encoders and Depth VAE.
-- Explicit local checkpoint and RGB-D episode conversion tools.
-- Original four-stream training loss, temporal sampling and action chunking.
+- SeGo-WAM policy for LeRobot 0.7.0, discovered automatically as `segowam`.
+- Pretrained RoboTwin checkpoints `RainyBot/SeGo-WAM-LeRobot-RoboTwin-Clean2Random` and `RainyBot/SeGo-WAM-LeRobot-RoboTwin-Full`.
+- RoboTwin closed-loop evaluation through `lerobot-eval` with the original protocol.
+- RGB-D dataset and checkpoint conversion tools; LoRA fine-tuning example.

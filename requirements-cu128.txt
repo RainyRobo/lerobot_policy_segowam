@@ -1,4 +1,4 @@
-# Resolved validation environment; install CUDA torch from its official index first.
+# Pinned CUDA 12.8 environment. Install torch from the PyTorch cu128 index first.
 Farama-Notifications==0.0.6
 Jinja2==3.1.6
 MarkupSafe==3.0.3

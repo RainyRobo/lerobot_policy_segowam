@@ -1,4 +1,4 @@
-"""Convert explicitly supplied RoboTwin RGB-D HDF5 episodes to LeRobot v3."""
+"""Convert RoboTwin RGB-D HDF5 episodes to a LeRobot dataset."""
 
 import argparse
 import io
@@ -59,11 +59,9 @@ def convert_dataset(episodes: list[Path], output: Path, *, repo_id: str, task: s
             {
                 "sources": [str(path.resolve()) for path in episodes],
                 "task": task,
-                "task_provenance": "explicit user-supplied instruction",
                 "fps": fps,
-                "action_semantics": "next-step absolute joint position, state[t+1]; final frame omitted",
+                "action": "next-step absolute joint position; final frame omitted",
                 "depth_unit": "mm",
-                "rgb_depth": "decoded without resampling",
             },
             indent=2,
         )
@@ -73,11 +71,11 @@ def convert_dataset(episodes: list[Path], output: Path, *, repo_id: str, task: s
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--episodes", nargs="+", type=Path, required=True)
-    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--episodes", nargs="+", type=Path, required=True, help="RoboTwin HDF5 episodes")
+    parser.add_argument("--output", type=Path, required=True, help="New dataset directory")
     parser.add_argument("--repo-id", default="local/segowam-rgbd")
-    parser.add_argument("--task", required=True)
-    parser.add_argument("--fps", type=int, required=True, help="Frame rate of the recorded source episode")
+    parser.add_argument("--task", required=True, help="Language instruction for every frame")
+    parser.add_argument("--fps", type=int, required=True, help="Recording frame rate")
     args = parser.parse_args()
     convert_dataset(args.episodes, args.output, repo_id=args.repo_id, task=args.task, fps=args.fps)
 

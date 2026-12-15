@@ -40,7 +40,9 @@ def prepare_views(
         if depth.shape != (*rgb.shape[:-3], 1, *rgb.shape[-2:]):
             raise ValueError(f"{camera}: metric depth must have one channel on the RGB pixel grid")
         if not training:
-            rgb, depth = rgb[:, None], depth[:, None]
+            # lerobot-eval moves observations to the policy device. The
+            # published RoboTwin sampler resizes RGB and assembles depth on CPU.
+            rgb, depth = rgb.cpu()[:, None], depth.cpu()[:, None]
         if training and rgb.shape[1] != 9:
             raise ValueError("Training requires nine frames at offsets 0,4,...,32")
         shape = rgb.shape[:2]
@@ -55,6 +57,11 @@ def prepare_views(
         [depth_vae_frame({key: value[i] for key, value in depth_views.items()}) for i in range(shape[0])]
     )
     return views, depth_frames
+
+
+def first_frame_only(latent: Tensor) -> Tensor:
+    """Keep the current-frame latent and zero the two future latent frames."""
+    return torch.cat((latent[:, :, :1], latent.new_zeros(*latent.shape[:2], 2, *latent.shape[-2:])), dim=2)
 
 
 class SeGoWAMPolicy(PreTrainedPolicy):
@@ -108,9 +115,9 @@ class SeGoWAMPolicy(PreTrainedPolicy):
         self._action_queue: deque[Tensor] = deque()
 
     def chunk_inference_spec(self) -> ChunkPolicySpec:
-        # Future frames are training targets. Temporal dataset sampling is not yet supported by the generic runner.
+        # Training samples future frames, which LeRobot's generic chunk runner does not provide.
         raise NotImplementedError(
-            "Use inline select_action(); generic asynchronous/RTC execution is not validated"
+            "SeGo-WAM supports select_action(); asynchronous inference and RTC are not supported"
         )
 
     def _prompts(self, batch: dict[str, Any], batch_size: int) -> list[str]:
@@ -124,7 +131,7 @@ class SeGoWAMPolicy(PreTrainedPolicy):
         tasks = batch.get("task")
         if isinstance(tasks, str):
             tasks = [tasks] * batch_size
-        if not isinstance(tasks, (list, tuple)) or len(tasks) != batch_size:
+        if not isinstance(tasks, list | tuple) or len(tasks) != batch_size:
             raise ValueError("Provide one task string per batch element")
         return [self.config.prompt_template.format(task=task) for task in tasks]
 
@@ -180,19 +187,13 @@ class SeGoWAMPolicy(PreTrainedPolicy):
             }
             semantic = self.model.encode_semantic_condition(sample)
             depth_condition = self.model.encode_depth_condition(sample)
-
-            def expand(first: Tensor) -> Tensor:
-                return torch.cat(
-                    (first[:, :, :1], first.new_zeros(*first.shape[:2], 2, *first.shape[-2:])), dim=2
-                )
-
             context, mask = self.model.encode_prompt(prompt)
             prediction = self.model.infer_joint_multimodal(
-                depth_obs=expand(depth_condition),
-                semantic_obs=expand(semantic),
+                depth_obs=first_frame_only(depth_condition),
+                semantic_obs=first_frame_only(semantic),
                 context=context,
                 context_mask=mask,
-                proprio=batch["observation.state"][i],
+                proprio=state[i],
                 action_horizon=32,
                 num_video_frames=9,
                 num_inference_steps=self.config.num_inference_steps,
